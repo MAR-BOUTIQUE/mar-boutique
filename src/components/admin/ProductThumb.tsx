@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useState } from "react";
+import { imageSrc, imageStyle } from "@/lib/utils/image-focus";
 
 interface Props {
   /** Puede venir vacío: `images[0]` de un producto sin fotos es undefined. */
@@ -33,11 +34,12 @@ export function ProductThumb({ src, alt, size = "sm" }: Props) {
   return (
     <div className={`relative ${BOX[size]} shrink-0 overflow-hidden bg-[#ECD6D1]/20`}>
       <Image
-        src={src}
+        src={imageSrc(src)}
         alt={alt}
         fill
         unoptimized
         className="object-cover"
+        style={imageStyle(src)}
         sizes={SIZES[size]}
         onError={() => setError(true)}
       />

@@ -9,6 +9,7 @@ import { ProductGallery } from "@/components/storefront/ProductGallery";
 import { VariantSelector } from "@/components/storefront/VariantSelector";
 import { formatCOP, discountPercent } from "@/lib/utils/format";
 import type { Product } from "@/types";
+import { imageSrc } from "@/lib/utils/image-focus";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -53,7 +54,7 @@ export async function generateMetadata({ params }: Props) {
     title: product.name,
     description: product.description ?? undefined,
     openGraph: {
-      images: product.images[0] ? [product.images[0]] : [],
+      images: product.images[0] ? [imageSrc(product.images[0])] : [],
     },
   };
 }

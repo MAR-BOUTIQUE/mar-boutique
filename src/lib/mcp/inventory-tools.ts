@@ -8,6 +8,7 @@
 // (RPC adjust_variant_stock, que valida motivo y deja auditoría).
 
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { imageSrc } from "@/lib/utils/image-focus";
 
 export const LOW_STOCK_DEFAULT = 3; // mismo umbral que InventoryList.tsx
 
@@ -345,6 +346,6 @@ export async function getProductImages(db: Db, product: string) {
     name: p.name.trim(),
     slug: p.slug,
     status: p.status,
-    images: (byId.get(p.id) ?? []).filter((u) => /^https:\/\//.test(u)),
+    images: (byId.get(p.id) ?? []).filter((u) => /^https:\/\//.test(u)).map((u) => imageSrc(u)),
   }));
 }

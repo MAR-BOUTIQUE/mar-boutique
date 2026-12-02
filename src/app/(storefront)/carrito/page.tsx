@@ -6,6 +6,7 @@ import { Trash2, ArrowRight, ShoppingBag } from "lucide-react";
 import { useCartStore } from "@/lib/store/cart";
 import { formatCOP } from "@/lib/utils/format";
 import { CountdownTimer } from "@/components/storefront/CountdownTimer";
+import { imageSrc, imageStyle } from "@/lib/utils/image-focus";
 
 export default function CarritoPage() {
   const { items, subtotal, discountAmount, shippingCost, total, removeItem, updateQuantity } =
@@ -55,11 +56,12 @@ export default function CarritoPage() {
               <div className="relative w-28 h-40 sm:w-40 sm:h-56 shrink-0 bg-[#ECD6D1]/20 overflow-hidden">
                 {item.image ? (
                   <Image
-                    src={item.image}
+                    src={imageSrc(item.image)}
                     alt={item.productName}
                     fill
                     unoptimized
                     className="object-cover"
+                    style={imageStyle(item.image)}
                     sizes="(min-width: 640px) 160px, 112px"
                   />
                 ) : (

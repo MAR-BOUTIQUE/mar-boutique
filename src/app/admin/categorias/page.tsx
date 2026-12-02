@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { Plus, Edit2, Trash2 } from "lucide-react";
+import { imageSrc, imageStyle } from "@/lib/utils/image-focus";
+import { FocusPicker } from "@/components/admin/FocusPicker";
 import { createClient } from "@/lib/supabase/client";
 import { slugify } from "@/lib/utils/format";
 
@@ -14,6 +16,7 @@ function CategoryImageField({ value, onChange }: { value: string; onChange: (url
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [framing, setFraming] = useState(false);
 
   async function upload(file: File) {
     setUploading(true);
@@ -31,7 +34,7 @@ function CategoryImageField({ value, onChange }: { value: string; onChange: (url
     <div className="flex items-start gap-4">
       <div className="relative w-28 aspect-[3/4] shrink-0 overflow-hidden border border-gray-200 bg-gray-100">
         {value ? (
-          <Image src={value} alt="Imagen de la categoría" fill sizes="112px" className="object-cover" />
+          <Image src={imageSrc(value)} alt="Imagen de la categoría" fill sizes="112px" className="object-cover" style={imageStyle(value)} />
         ) : (
           <div className="absolute inset-0 flex items-center justify-center text-[11px] text-gray-400">
             Sin imagen
@@ -51,6 +54,15 @@ function CategoryImageField({ value, onChange }: { value: string; onChange: (url
           {value && !uploading && (
             <button
               type="button"
+              onClick={() => setFraming(true)}
+              className="px-3 py-1.5 border border-gray-200 text-gray-700 text-xs rounded hover:bg-gray-50"
+            >
+              Encuadrar
+            </button>
+          )}
+          {value && !uploading && (
+            <button
+              type="button"
               onClick={() => onChange("")}
               className="px-3 py-1.5 border border-gray-200 text-gray-500 text-xs rounded hover:bg-gray-50"
             >
@@ -60,6 +72,17 @@ function CategoryImageField({ value, onChange }: { value: string; onChange: (url
         </div>
         <p className="text-[11px] text-gray-400">Mejor una foto vertical (3:4). Se ve en la portada del sitio.</p>
         {error && <p className="text-xs text-red-500">{error}</p>}
+        {framing && value && (
+          <FocusPicker
+            src={value}
+            previews={[{ label: "Categoría en la portada", aspect: "4/5" }]}
+            onSave={(url) => {
+              onChange(url);
+              setFraming(false);
+            }}
+            onClose={() => setFraming(false)}
+          />
+        )}
         <input
           ref={inputRef}
           type="file"
@@ -270,7 +293,7 @@ function CrudSection<T extends { id: string; name: string; slug: string; sort_or
                           title="Cambiar imagen"
                           className="relative block h-20 w-16 overflow-hidden bg-gray-100 ring-offset-1 hover:ring-2 hover:ring-[#B5888A] transition"
                         >
-                          <Image src={(item as any).image_url} alt={item.name} fill sizes="64px" className="object-cover" />
+                          <Image src={imageSrc((item as any).image_url)} alt={item.name} fill sizes="64px" className="object-cover" style={imageStyle((item as any).image_url)} />
                         </button>
                       ) : (
                         <button
