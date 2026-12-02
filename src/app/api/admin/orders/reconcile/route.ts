@@ -1,3 +1,4 @@
+import { isAdminUser } from "@/lib/auth/admin";
 import { NextResponse } from "next/server";
 import { createClient, createServiceClient } from "@/lib/supabase/server";
 import { reconcileOrderWithWompi } from "@/lib/payments/wompi-reconcile";
@@ -11,7 +12,7 @@ const CONCURRENCY = 5;
 export async function POST() {
   const auth = await createClient();
   const { data: { user } } = await auth.auth.getUser();
-  if (!user) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
+  if (!isAdminUser(user)) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
   if (user.app_metadata?.role !== "admin") {
     return NextResponse.json({ error: "Prohibido" }, { status: 403 });
   }
@@ -24,6 +25,7 @@ export async function POST() {
     .select("*, items:order_items(*)")
     .eq("payment_method", "wompi")
     .in("status", ["pending_payment", "cancelled"])
+    .is("paid_at", null)
     .not("wompi_reference", "is", null)
     .gte("created_at", since)
     .order("created_at", { ascending: false })

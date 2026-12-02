@@ -2,7 +2,7 @@
 
 import { usePathname } from "next/navigation";
 
-const WHATSAPP_NUMBER = "573042346723";
+const WHATSAPP_NUMBER = "573006021374";
 
 export function WhatsAppButton() {
   const pathname = usePathname();

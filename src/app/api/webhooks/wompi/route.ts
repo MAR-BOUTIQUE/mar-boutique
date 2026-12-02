@@ -55,6 +55,12 @@ export async function POST(req: NextRequest) {
 
     console.log("[wompi_webhook] Pedido encontrado:", order.order_number, "estado actual:", order.status);
 
+    // Un pedido cancelado que ya estuvo pagado lo canceló una persona a propósito: no se reactiva
+    if (order.status === "cancelled" && order.paid_at) {
+      console.log("[wompi_webhook] Pedido cancelado a propósito después de pagarse; se ignora:", order.order_number);
+      return NextResponse.json({ ok: true });
+    }
+
     // Idempotencia: si ya está pagado, no hacer nada
     if (order.status === "paid" && tx.status === "APPROVED") {
       console.log("[wompi_webhook] Idempotencia: pedido ya pagado, nada que hacer");
@@ -76,6 +82,7 @@ export async function POST(req: NextRequest) {
         })
         .eq("id", order.id)
         .in("status", ["pending_payment", "cancelled"])
+        .is("paid_at", null)
         .select("id");
 
       if (!updateResult?.length) {

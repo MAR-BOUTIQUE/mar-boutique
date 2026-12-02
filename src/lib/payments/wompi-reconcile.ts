@@ -32,6 +32,7 @@ interface OrderLike {
   id: string;
   order_number: string;
   status: string;
+  paid_at?: string | null;
   payment_method: string | null;
   wompi_reference: string | null;
   cart_session_id: string | null;
@@ -79,6 +80,8 @@ export async function reconcileOrderWithWompi(
   }
   if (order.status === "paid") return { outcome: "already_paid", statuses: [] };
   if (!CONFIRMABLE.includes(order.status)) return { outcome: "skipped", statuses: [] };
+  // Cancelado después de haberse pagado = cancelado a propósito (p. ej. devolución): no se reactiva
+  if (order.status === "cancelled" && order.paid_at) return { outcome: "skipped", statuses: [] };
 
   const txs = await fetchWompiTransactions(order.wompi_reference);
   if (txs === null) return { outcome: "error", statuses: [] };
@@ -97,6 +100,7 @@ export async function reconcileOrderWithWompi(
     })
     .eq("id", order.id)
     .in("status", CONFIRMABLE)
+    .is("paid_at", null)
     .select("id");
 
   if (updateErr) {

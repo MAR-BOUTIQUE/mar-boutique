@@ -27,7 +27,7 @@ export function ProductCard({ product }: ProductCardProps) {
   return (
     <article className="group relative">
       {/* IMAGEN */}
-      <Link href={`/producto/${product.slug}`} className="block">
+      <Link prefetch={false} href={`/producto/${product.slug}`} className="block">
         <div className="relative aspect-[3/4] overflow-hidden bg-[#ECD6D1]/20">
           {product.images.length > 0 && !imgError ? (
             <Image
@@ -116,7 +116,7 @@ export function ProductCard({ product }: ProductCardProps) {
 
       {/* INFO */}
       <div className="mt-3">
-        <Link href={`/producto/${product.slug}`}>
+        <Link prefetch={false} href={`/producto/${product.slug}`}>
           <h3 className="text-sm text-[#252525] font-[400] leading-snug hover:text-[#B5888A] transition-colors truncate">
             {product.name}
           </h3>

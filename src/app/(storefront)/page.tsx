@@ -1,4 +1,5 @@
-export const dynamic = "force-dynamic";
+// Se regenera como máximo cada 60 s: la portada no necesita consultar la base en cada visita.
+export const revalidate = 60;
 
 import Link from "next/link";
 import Image from "next/image";
@@ -9,6 +10,7 @@ import { HeroSlider } from "@/components/storefront/HeroSlider";
 import { ScrollReveal } from "@/components/storefront/ScrollReveal";
 import { StaggeredGrid } from "@/components/storefront/StaggeredGrid";
 import { MarqueeStrip } from "@/components/storefront/MarqueeStrip";
+import { PaymentMethods } from "@/components/storefront/PaymentMethods";
 import type { Product } from "@/types";
 
 type HeroSlide = { id: string; image_url: string; alt_text: string | null };
@@ -20,7 +22,7 @@ type FeaturedSection = {
   products: Product[];
 };
 
-const WHATSAPP_ADVISORY_URL = `https://wa.me/573042346723?text=${encodeURIComponent(
+const WHATSAPP_ADVISORY_URL = `https://wa.me/573006021374?text=${encodeURIComponent(
   "Hola 🌸 Quisiera una asesoría para elegir mi outfit"
 )}`;
 
@@ -143,6 +145,7 @@ async function getFeaturedSection(): Promise<FeaturedSection> {
       is_on_sale, effective_price, is_sold_out, is_pre_sale
     `)
     .eq("status", "active")
+    .order("sort_order", { ascending: true })
     .order("created_at", { ascending: false })
     .limit(4);
 
@@ -255,16 +258,18 @@ export default async function HomePage() {
               <Link
                 key={c.id}
                 href={`/catalogo?categoria=${c.slug}`}
-                className="group relative block aspect-[3/4] overflow-hidden bg-[#ECD6D1]/30"
+                className="group relative block aspect-[4/5] overflow-hidden bg-white"
               >
                 {c.image && (
-                  <Image
-                    src={c.image}
-                    alt={c.name}
-                    fill
-                    sizes="(min-width: 768px) 25vw, 50vw"
-                    className="object-cover transition-transform duration-700 group-hover:scale-105"
-                  />
+                  <div className="absolute inset-6 sm:inset-10">
+                    <Image
+                      src={c.image}
+                      alt={c.name}
+                      fill
+                      sizes="(min-width: 768px) 25vw, 50vw"
+                      className="object-contain object-center transition-transform duration-700 group-hover:scale-105"
+                    />
+                  </div>
                 )}
                 <div className="absolute inset-0 bg-black/25 group-hover:bg-black/35 transition-colors" />
                 <span
@@ -278,6 +283,9 @@ export default async function HomePage() {
           </StaggeredGrid>
         </section>
       )}
+
+      {/* ── MEDIOS DE PAGO ─────────────────────────────────────── */}
+      <PaymentMethods />
 
       {/* ── CATÁLOGO + ASESORÍA ────────────────────────────────── */}
       <section className="w-full px-6 sm:px-10 lg:px-16 py-20 bg-[#ECD6D1]">
@@ -328,6 +336,38 @@ export default async function HomePage() {
         </ScrollReveal>
       </section>
 
+      {/* ── RECOMENDADOS ───────────────────────────────────────── */}
+      {recommended.length > 0 && (
+        <section className="w-full px-4 sm:px-6 lg:px-8 py-24 bg-white">
+          <ScrollReveal variant="fadeUp" className="mb-12 text-center">
+            <span className="text-[10px] tracking-[0.25em] uppercase text-[#B5888A] font-[500]">
+              Lo más amado
+            </span>
+            <h2
+              className="text-4xl sm:text-5xl text-[#252525] mt-1"
+              style={{ fontFamily: "'Playfair Display', serif" }}
+            >
+              Recomendados
+            </h2>
+          </ScrollReveal>
+
+          <StaggeredGrid className="grid grid-cols-2 md:grid-cols-4 gap-4" itemDelay={100}>
+            {recommended.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </StaggeredGrid>
+
+          <div className="text-center mt-10">
+            <Link
+              href="/best-sellers"
+              className="inline-flex items-center gap-1.5 text-[11px] tracking-[0.15em] uppercase text-[#7B7B7B] hover:text-[#252525] transition-colors font-[500]"
+            >
+              Ver todo <ArrowRight size={12} />
+            </Link>
+          </div>
+        </section>
+      )}
+
       {/* ── COLECCIÓN DESTACADA ────────────────────────────────── */}
       <section className="w-full px-8 sm:px-16 lg:px-28 py-24 bg-white">
         <div className="w-full">
@@ -377,38 +417,6 @@ export default async function HomePage() {
         </div>
         </div>
       </section>
-
-      {/* ── RECOMENDADOS ───────────────────────────────────────── */}
-      {recommended.length > 0 && (
-        <section className="w-full px-4 sm:px-6 lg:px-8 py-24 bg-white">
-          <ScrollReveal variant="fadeUp" className="mb-12 text-center">
-            <span className="text-[10px] tracking-[0.25em] uppercase text-[#B5888A] font-[500]">
-              Lo más amado
-            </span>
-            <h2
-              className="text-4xl sm:text-5xl text-[#252525] mt-1"
-              style={{ fontFamily: "'Playfair Display', serif" }}
-            >
-              Recomendados
-            </h2>
-          </ScrollReveal>
-
-          <StaggeredGrid className="grid grid-cols-2 md:grid-cols-4 gap-4" itemDelay={100}>
-            {recommended.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </StaggeredGrid>
-
-          <div className="text-center mt-10">
-            <Link
-              href="/best-sellers"
-              className="inline-flex items-center gap-1.5 text-[11px] tracking-[0.15em] uppercase text-[#7B7B7B] hover:text-[#252525] transition-colors font-[500]"
-            >
-              Ver todo <ArrowRight size={12} />
-            </Link>
-          </div>
-        </section>
-      )}
     </>
   );
 }
