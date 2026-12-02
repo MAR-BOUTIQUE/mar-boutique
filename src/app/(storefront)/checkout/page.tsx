@@ -4,6 +4,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, Lock, AlertCircle, UserCheck, Clock, Truck } from "lucide-react";
+import { validateCustomerFields } from "@/lib/validation/checkout";
 import { useCartStore } from "@/lib/store/cart";
 import { createClient } from "@/lib/supabase/client";
 import { formatCOP } from "@/lib/utils/format";
@@ -198,12 +199,8 @@ export default function CheckoutPage() {
   }
 
   function validate(): string | null {
-    if (!form.full_name.trim()) return "Ingresa tu nombre completo.";
-    if (!form.email.includes("@")) return "El correo no es válido.";
-    if (form.phone.replace(/\D/g, "").length < 7) return "El teléfono no es válido.";
-    if (!form.id_type) return "Selecciona el tipo de documento.";
-    if (form.id_number.replace(/\D/g, "").length < 4) return "Ingresa un número de documento válido.";
-    if (!form.address.trim()) return "Ingresa tu dirección.";
+    const fieldError = validateCustomerFields(form);
+    if (fieldError) return fieldError;
     if (!form.department) return "Selecciona tu departamento.";
     if (!form.city) return "Selecciona tu ciudad o municipio.";
     if (!form.terms_accepted) return "Debes aceptar los términos y condiciones.";

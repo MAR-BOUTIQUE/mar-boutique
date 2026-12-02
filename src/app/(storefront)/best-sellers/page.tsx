@@ -1,4 +1,5 @@
-export const dynamic = "force-dynamic";
+// Se regenera como máximo cada 60 s: la portada no necesita consultar la base en cada visita.
+export const revalidate = 60;
 
 import type { Metadata } from "next";
 import Link from "next/link";

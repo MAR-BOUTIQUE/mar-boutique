@@ -3,6 +3,7 @@ import { createHash } from "crypto";
 import { createServiceClient } from "@/lib/supabase/server";
 import { sendOrderConfirmationEmail, sendNewOrderAdminEmail } from "@/lib/email/templates";
 import { sendEmailsSafe } from "@/lib/email/resend";
+import { validateCustomerFields, normalizePhone } from "@/lib/validation/checkout";
 import { priceCart } from "@/lib/checkout/pricing";
 import { getShippingZone } from "@/lib/checkout/shipping";
 import { validatePromotion } from "@/lib/checkout/promotions";
@@ -36,6 +37,14 @@ export async function POST(req: NextRequest) {
     const payload: CheckoutPayload = await req.json();
     const { form, items: requestedItems, sessionId, total: clientTotal, couponCode } = payload;
     const paymentMethod = payload.paymentMethod === "contraentrega" ? "contraentrega" : "wompi";
+
+    // El navegador ya valida, pero el servidor no puede fiarse de lo que le lleguen
+    const fieldError = validateCustomerFields(form);
+    if (fieldError) {
+      return NextResponse.json({ error: fieldError }, { status: 400 });
+    }
+    form.full_name = form.full_name.trim().replace(/\s+/g, " ");
+    form.phone = normalizePhone(form.phone);
 
     const supabase = createServiceClient();
 

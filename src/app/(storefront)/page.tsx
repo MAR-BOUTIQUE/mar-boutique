@@ -1,4 +1,5 @@
-export const dynamic = "force-dynamic";
+// Se regenera como máximo cada 60 s: la portada no necesita consultar la base en cada visita.
+export const revalidate = 60;
 
 import Link from "next/link";
 import Image from "next/image";
@@ -143,6 +144,7 @@ async function getFeaturedSection(): Promise<FeaturedSection> {
       is_on_sale, effective_price, is_sold_out, is_pre_sale
     `)
     .eq("status", "active")
+    .order("sort_order", { ascending: true })
     .order("created_at", { ascending: false })
     .limit(4);
 
