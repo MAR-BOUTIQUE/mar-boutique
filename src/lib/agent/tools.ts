@@ -7,6 +7,7 @@
 // campo por campo aquí.
 
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { imageSrc } from "@/lib/utils/image-focus";
 import { getProductImages, getVariantStock, norm, searchProducts } from "@/lib/mcp/inventory-tools";
 
 type Db = SupabaseClient;
@@ -169,7 +170,7 @@ export function createAgentTools({ db, conversationId, siteUrl, onImages }: Agen
           return { ok: true, slug: item.slug, already_sent: true, message: "Ya se enviaron las fotos de esta prenda antes." };
         }
 
-        const urls = item.images.slice(0, MAX_PHOTOS);
+        const urls = item.images.slice(0, MAX_PHOTOS).map((u) => imageSrc(u));
         onImages?.(urls);
         return { ok: true, slug: item.slug, product: item.name, photos_sent: urls.length };
       },

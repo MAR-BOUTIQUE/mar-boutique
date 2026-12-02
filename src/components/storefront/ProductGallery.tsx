@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { imageSrc, imageStyle } from "@/lib/utils/image-focus";
 import { useState } from "react";
 import { cn } from "@/lib/utils/cn";
 
@@ -42,11 +43,12 @@ export function ProductGallery({ images, name }: Props) {
               )}
             >
               <Image
-                src={src}
+                src={imageSrc(src)}
                 alt={`${name} imagen ${i + 1}`}
                 fill
                 unoptimized
                 className="object-cover"
+                style={imageStyle(src)}
                 sizes="64px"
               />
             </button>
@@ -57,11 +59,12 @@ export function ProductGallery({ images, name }: Props) {
       {/* Main image */}
       <div className="relative flex-1 aspect-[3/4] overflow-hidden bg-[#ECD6D1]/10">
         <Image
-          src={images[active]}
+          src={imageSrc(images[active])}
           alt={name}
           fill
           unoptimized
           className="object-cover"
+          style={imageStyle(images[active])}
           sizes="(max-width:1024px) 100vw, 50vw"
           priority
         />

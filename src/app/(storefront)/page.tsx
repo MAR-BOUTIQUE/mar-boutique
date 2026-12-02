@@ -11,6 +11,7 @@ import { ScrollReveal } from "@/components/storefront/ScrollReveal";
 import { StaggeredGrid } from "@/components/storefront/StaggeredGrid";
 import { MarqueeStrip } from "@/components/storefront/MarqueeStrip";
 import { PaymentMethods } from "@/components/storefront/PaymentMethods";
+import { imageFocus, imageSrc, imageStyle } from "@/lib/utils/image-focus";
 import type { Product } from "@/types";
 
 type HeroSlide = { id: string; image_url: string; alt_text: string | null };
@@ -261,15 +262,27 @@ export default async function HomePage() {
                 className="group relative block aspect-[4/5] overflow-hidden bg-white"
               >
                 {c.image && (
-                  <div className="absolute inset-6 sm:inset-10">
+                  // Con encuadre guardado la foto llena la tarjeta; sin encuadre se muestra completa y centrada
+                  imageFocus(c.image) ? (
                     <Image
-                      src={c.image}
+                      src={imageSrc(c.image)}
                       alt={c.name}
                       fill
                       sizes="(min-width: 768px) 25vw, 50vw"
-                      className="object-contain object-center transition-transform duration-700 group-hover:scale-105"
+                      className="object-cover"
+                      style={imageStyle(c.image)}
                     />
-                  </div>
+                  ) : (
+                    <div className="absolute inset-6 sm:inset-10">
+                      <Image
+                        src={imageSrc(c.image)}
+                        alt={c.name}
+                        fill
+                        sizes="(min-width: 768px) 25vw, 50vw"
+                        className="object-contain object-center transition-transform duration-700 group-hover:scale-105"
+                      />
+                    </div>
+                  )
                 )}
                 <div className="absolute inset-0 bg-black/25 group-hover:bg-black/35 transition-colors" />
                 <span

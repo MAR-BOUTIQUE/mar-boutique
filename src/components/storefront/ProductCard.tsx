@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils/cn";
 import { formatCOP, discountPercent } from "@/lib/utils/format";
 import { useWishlistStore } from "@/lib/store/wishlist";
 import type { Product } from "@/types";
+import { imageSrc, imageStyle } from "@/lib/utils/image-focus";
 
 interface ProductCardProps {
   product: Product;
@@ -31,7 +32,7 @@ export function ProductCard({ product }: ProductCardProps) {
         <div className="relative aspect-[3/4] overflow-hidden bg-[#ECD6D1]/20">
           {product.images.length > 0 && !imgError ? (
             <Image
-              src={product.images[imgIdx]}
+              src={imageSrc(product.images[imgIdx])}
               alt={product.name}
               fill
               unoptimized
@@ -41,6 +42,7 @@ export function ProductCard({ product }: ProductCardProps) {
                 "group-hover:scale-105",
                 isSoldOut && "opacity-60"
               )}
+              style={imageStyle(product.images[imgIdx])}
               onMouseEnter={() => product.images.length > 1 && setImgIdx(1)}
               onMouseLeave={() => setImgIdx(0)}
               onError={() => setImgError(true)}
