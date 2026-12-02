@@ -10,6 +10,7 @@ import { HeroSlider } from "@/components/storefront/HeroSlider";
 import { ScrollReveal } from "@/components/storefront/ScrollReveal";
 import { StaggeredGrid } from "@/components/storefront/StaggeredGrid";
 import { MarqueeStrip } from "@/components/storefront/MarqueeStrip";
+import { PaymentMethods } from "@/components/storefront/PaymentMethods";
 import type { Product } from "@/types";
 
 type HeroSlide = { id: string; image_url: string; alt_text: string | null };
@@ -283,6 +284,9 @@ export default async function HomePage() {
         </section>
       )}
 
+      {/* ── MEDIOS DE PAGO ─────────────────────────────────────── */}
+      <PaymentMethods />
+
       {/* ── CATÁLOGO + ASESORÍA ────────────────────────────────── */}
       <section className="w-full px-6 sm:px-10 lg:px-16 py-20 bg-[#ECD6D1]">
         <ScrollReveal variant="fadeUp" className="max-w-5xl mx-auto grid gap-px md:grid-cols-2 bg-[#252525]/10">
@@ -331,6 +335,38 @@ export default async function HomePage() {
           </div>
         </ScrollReveal>
       </section>
+
+      {/* ── RECOMENDADOS ───────────────────────────────────────── */}
+      {recommended.length > 0 && (
+        <section className="w-full px-4 sm:px-6 lg:px-8 py-24 bg-white">
+          <ScrollReveal variant="fadeUp" className="mb-12 text-center">
+            <span className="text-[10px] tracking-[0.25em] uppercase text-[#B5888A] font-[500]">
+              Lo más amado
+            </span>
+            <h2
+              className="text-4xl sm:text-5xl text-[#252525] mt-1"
+              style={{ fontFamily: "'Playfair Display', serif" }}
+            >
+              Recomendados
+            </h2>
+          </ScrollReveal>
+
+          <StaggeredGrid className="grid grid-cols-2 md:grid-cols-4 gap-4" itemDelay={100}>
+            {recommended.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </StaggeredGrid>
+
+          <div className="text-center mt-10">
+            <Link
+              href="/best-sellers"
+              className="inline-flex items-center gap-1.5 text-[11px] tracking-[0.15em] uppercase text-[#7B7B7B] hover:text-[#252525] transition-colors font-[500]"
+            >
+              Ver todo <ArrowRight size={12} />
+            </Link>
+          </div>
+        </section>
+      )}
 
       {/* ── COLECCIÓN DESTACADA ────────────────────────────────── */}
       <section className="w-full px-8 sm:px-16 lg:px-28 py-24 bg-white">
@@ -381,38 +417,6 @@ export default async function HomePage() {
         </div>
         </div>
       </section>
-
-      {/* ── RECOMENDADOS ───────────────────────────────────────── */}
-      {recommended.length > 0 && (
-        <section className="w-full px-4 sm:px-6 lg:px-8 py-24 bg-white">
-          <ScrollReveal variant="fadeUp" className="mb-12 text-center">
-            <span className="text-[10px] tracking-[0.25em] uppercase text-[#B5888A] font-[500]">
-              Lo más amado
-            </span>
-            <h2
-              className="text-4xl sm:text-5xl text-[#252525] mt-1"
-              style={{ fontFamily: "'Playfair Display', serif" }}
-            >
-              Recomendados
-            </h2>
-          </ScrollReveal>
-
-          <StaggeredGrid className="grid grid-cols-2 md:grid-cols-4 gap-4" itemDelay={100}>
-            {recommended.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </StaggeredGrid>
-
-          <div className="text-center mt-10">
-            <Link
-              href="/best-sellers"
-              className="inline-flex items-center gap-1.5 text-[11px] tracking-[0.15em] uppercase text-[#7B7B7B] hover:text-[#252525] transition-colors font-[500]"
-            >
-              Ver todo <ArrowRight size={12} />
-            </Link>
-          </div>
-        </section>
-      )}
     </>
   );
 }
