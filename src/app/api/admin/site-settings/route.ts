@@ -1,17 +1,18 @@
+import { isAdminUser } from "@/lib/auth/admin";
 import { NextRequest, NextResponse } from "next/server";
 import { createClient, createServiceClient } from "@/lib/supabase/server";
 
 async function requireAdmin() {
   const auth = await createClient();
   const { data: { user } } = await auth.auth.getUser();
-  if (!user) return null;
+  if (!isAdminUser(user)) return null;
   return user;
 }
 
 // GET — todas las configuraciones (o una en particular con ?key=...)
 export async function GET(req: NextRequest) {
   const user = await requireAdmin();
-  if (!user) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
+  if (!isAdminUser(user)) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
 
   const key = req.nextUrl.searchParams.get("key");
   const db = createServiceClient();
@@ -28,7 +29,7 @@ export async function GET(req: NextRequest) {
 // PATCH — actualizar o crear una entrada por clave
 export async function PATCH(req: NextRequest) {
   const user = await requireAdmin();
-  if (!user) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
+  if (!isAdminUser(user)) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
 
   const { key, value } = await req.json();
   if (!key) return NextResponse.json({ error: "Falta la clave" }, { status: 400 });

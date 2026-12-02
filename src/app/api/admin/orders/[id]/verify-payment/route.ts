@@ -1,3 +1,4 @@
+import { isAdminUser } from "@/lib/auth/admin";
 import { NextRequest, NextResponse } from "next/server";
 import { createClient, createServiceClient } from "@/lib/supabase/server";
 import { sendOrderConfirmationEmail, sendNewOrderAdminEmail } from "@/lib/email/templates";
@@ -16,7 +17,7 @@ export async function POST(
 
   const auth = await createClient();
   const { data: { user } } = await auth.auth.getUser();
-  if (!user) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
+  if (!isAdminUser(user)) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
 
   const supabase = createServiceClient();
 
@@ -38,6 +39,14 @@ export async function POST(
 
   if (order.status === "paid") {
     return NextResponse.json({ ok: true, message: "El pedido ya estaba pagado", status: "paid" });
+  }
+
+  // Cancelado después de haberse pagado = cancelado a propósito (por ejemplo, devolución): no se reactiva
+  if (order.status === "cancelled" && order.paid_at) {
+    return NextResponse.json({
+      ok: false,
+      message: "Este pedido ya estuvo pagado y fue cancelado a propósito, así que no se vuelve a marcar como pagado.",
+    });
   }
 
   const privateKey = process.env.WOMPI_PRIVATE_KEY;
@@ -91,6 +100,7 @@ export async function POST(
     })
     .eq("id", order.id)
     .in("status", ["pending_payment", "cancelled"])
+    .is("paid_at", null)
     .select("id");
 
   if (!updated?.length) {

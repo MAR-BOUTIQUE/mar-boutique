@@ -25,7 +25,12 @@ export async function proxy(req: NextRequest) {
   );
 
   // No agregar lógica entre createServerClient y getUser()
-  const { data: { user } } = await supabase.auth.getUser();
+  // Sin cookie de sesión no hay nada que refrescar ni validar: se evita la llamada de red a Supabase.
+  // La mayoría del tráfico (visitantes anónimos, buscadores, prefetch) pasa por aquí.
+  const hasSession = req.cookies
+    .getAll()
+    .some((c) => c.name.startsWith("sb-") && c.name.includes("-auth-token"));
+  const user = hasSession ? (await supabase.auth.getUser()).data.user : null;
   const { pathname } = req.nextUrl;
 
   // Rutas protegidas del admin — requiere rol 'admin' en app_metadata

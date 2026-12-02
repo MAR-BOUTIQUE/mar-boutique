@@ -9,12 +9,8 @@ import { createClient } from "@/lib/supabase/client";
 import { formatCOP } from "@/lib/utils/format";
 import { MUNICIPIOS_POR_DEPARTAMENTO, DEPARTAMENTOS } from "@/lib/data/colombia-municipios";
 import type { CheckoutForm } from "@/types";
+import { isContraentregaCity as isEligibleCity } from "@/lib/checkout/config";
 
-const CONTRAENTREGA_CITIES = new Set(["Cartagena", "Turbaco"]);
-
-function isEligibleCity(city: string): boolean {
-  return CONTRAENTREGA_CITIES.has(city);
-}
 
 function getSameDayStatus(): { beforeCutoff: boolean } {
   const now = new Date();
@@ -226,7 +222,15 @@ export default function CheckoutPage() {
       const res = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ form, items, sessionId, total, subtotal, discountAmount, shippingCost, paymentMethod }),
+        // Solo se envía qué se compra y el total que ve la clienta; el servidor recalcula precios, descuento y envío
+        body: JSON.stringify({
+          form,
+          items: items.map((i) => ({ variantId: i.variantId, quantity: i.quantity })),
+          sessionId,
+          total,
+          couponCode: appliedPromotion?.code ?? null,
+          paymentMethod,
+        }),
       });
 
       const data = await res.json();

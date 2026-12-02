@@ -1,3 +1,4 @@
+import { isAdminUser } from "@/lib/auth/admin";
 import { NextRequest, NextResponse } from "next/server";
 import { createClient, createServiceClient } from "@/lib/supabase/server";
 import { sendOrderStatusEmail } from "@/lib/email/templates";
@@ -15,7 +16,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   // Verificar autenticación del admin
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
+  if (!isAdminUser(user)) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
 
   const { status, trackingNumber, courier } = await req.json();
 
@@ -44,7 +45,26 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     updates.delivered_at = new Date().toISOString();
   }
 
-  await service.from("orders").update(updates).eq("id", id);
+  // Update atómico: solo si el pedido sigue en el estado que leímos
+  const { data: changed, error: updateErr } = await service
+    .from("orders")
+    .update(updates)
+    .eq("id", id)
+    .eq("status", order.status)
+    .select("id");
+  if (updateErr) return NextResponse.json({ error: updateErr.message }, { status: 500 });
+  if (!changed?.length) {
+    return NextResponse.json(
+      { error: "El pedido cambió de estado mientras lo editabas. Recarga la página." },
+      { status: 409 }
+    );
+  }
+
+  // Pedido cancelado antes de enviarse: las unidades vuelven al inventario
+  if (status === "cancelled") {
+    const { error } = await service.rpc("restore_order_stock", { p_order_id: id });
+    if (error) console.error("[admin/status] restore_order_stock error:", error);
+  }
 
   // Log auditable — RB-PED-04
   await service.from("order_status_log").insert({
