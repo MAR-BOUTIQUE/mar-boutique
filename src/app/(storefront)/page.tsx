@@ -20,7 +20,7 @@ type FeaturedSection = {
   products: Product[];
 };
 
-const WHATSAPP_ADVISORY_URL = `https://wa.me/573042346723?text=${encodeURIComponent(
+const WHATSAPP_ADVISORY_URL = `https://wa.me/573006021374?text=${encodeURIComponent(
   "Hola 🌸 Quisiera una asesoría para elegir mi outfit"
 )}`;
 
@@ -255,16 +255,18 @@ export default async function HomePage() {
               <Link
                 key={c.id}
                 href={`/catalogo?categoria=${c.slug}`}
-                className="group relative block aspect-[3/4] overflow-hidden bg-[#ECD6D1]/30"
+                className="group relative block aspect-[4/5] overflow-hidden bg-white"
               >
                 {c.image && (
-                  <Image
-                    src={c.image}
-                    alt={c.name}
-                    fill
-                    sizes="(min-width: 768px) 25vw, 50vw"
-                    className="object-cover transition-transform duration-700 group-hover:scale-105"
-                  />
+                  <div className="absolute inset-6 sm:inset-10">
+                    <Image
+                      src={c.image}
+                      alt={c.name}
+                      fill
+                      sizes="(min-width: 768px) 25vw, 50vw"
+                      className="object-contain object-center transition-transform duration-700 group-hover:scale-105"
+                    />
+                  </div>
                 )}
                 <div className="absolute inset-0 bg-black/25 group-hover:bg-black/35 transition-colors" />
                 <span

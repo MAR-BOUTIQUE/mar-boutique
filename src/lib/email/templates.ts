@@ -207,7 +207,7 @@ export async function sendOrderConfirmationEmail(order: any) {
     ${shippingBlock(order)}
     ${cta("Seguir mi pedido", trackUrl)}
     ${divider()}
-    ${bodyText("¿Tienes alguna pregunta? Escríbenos por <a href='https://wa.me/573042346723' style='color:#B5888A;'>WhatsApp</a> o a <a href='mailto:hola@mar-boutique.com' style='color:#B5888A;'>hola@mar-boutique.com</a>.", "font-size:12px;")}
+    ${bodyText("¿Tienes alguna pregunta? Escríbenos por <a href='https://wa.me/573006021374' style='color:#B5888A;'>WhatsApp</a> o a <a href='mailto:hola@mar-boutique.com' style='color:#B5888A;'>hola@mar-boutique.com</a>.", "font-size:12px;")}
   `;
 
   return getResend().emails.send({
@@ -277,7 +277,7 @@ export async function sendPaymentFailedEmail(order: any) {
     </table>
     ${cta("Volver al carrito", `${SITE_URL}/carrito`)}
     ${divider()}
-    ${bodyText("¿Necesitas ayuda? Escríbenos por <a href='https://wa.me/573042346723' style='color:#B5888A;'>WhatsApp</a>.", "font-size:12px;")}
+    ${bodyText("¿Necesitas ayuda? Escríbenos por <a href='https://wa.me/573006021374' style='color:#B5888A;'>WhatsApp</a>.", "font-size:12px;")}
   `;
 
   return getResend().emails.send({
@@ -330,7 +330,7 @@ export async function sendOrderStatusEmail(order: any, newStatus: string) {
     ${shippingBlock(order)}
     ${cta("Ver estado del pedido", trackUrl)}
     ${divider()}
-    ${bodyText("¿Preguntas? Escríbenos por <a href='https://wa.me/573042346723' style='color:#B5888A;'>WhatsApp</a>.", "font-size:12px;")}
+    ${bodyText("¿Preguntas? Escríbenos por <a href='https://wa.me/573006021374' style='color:#B5888A;'>WhatsApp</a>.", "font-size:12px;")}
   `;
 
   return getResend().emails.send({
@@ -378,7 +378,7 @@ export async function sendWelcomeEmail(email: string, name: string) {
     </table>
     ${cta("Explorar el catálogo", `${SITE_URL}/catalogo`)}
     ${divider()}
-    ${bodyText("¿Tienes dudas? Escríbenos por <a href='https://wa.me/573042346723' style='color:#B5888A;'>WhatsApp</a> o a <a href='mailto:hola@mar-boutique.com' style='color:#B5888A;'>hola@mar-boutique.com</a>.", "font-size:12px;")}
+    ${bodyText("¿Tienes dudas? Escríbenos por <a href='https://wa.me/573006021374' style='color:#B5888A;'>WhatsApp</a> o a <a href='mailto:hola@mar-boutique.com' style='color:#B5888A;'>hola@mar-boutique.com</a>.", "font-size:12px;")}
   `;
 
   return getResend().emails.send({
