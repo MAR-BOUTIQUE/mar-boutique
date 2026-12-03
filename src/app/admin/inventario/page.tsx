@@ -1,3 +1,4 @@
+import { Download } from "lucide-react";
 import { createServiceClient } from "@/lib/supabase/server";
 import { InventoryList, type InventoryRow } from "@/components/admin/InventoryList";
 
@@ -49,12 +50,22 @@ export default async function AdminInventarioPage() {
 
   return (
     <div>
-      <h1
-        className="text-2xl md:text-3xl text-[#252525] mb-2"
-        style={{ fontFamily: "'Playfair Display', serif" }}
-      >
-        Inventario
-      </h1>
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-2">
+        <h1
+          className="text-2xl md:text-3xl text-[#252525]"
+          style={{ fontFamily: "'Playfair Display', serif" }}
+        >
+          Inventario
+        </h1>
+        {/* <a> y no <Link>: es la descarga de un archivo, no una navegación */}
+        <a
+          href="/api/admin/inventory/export"
+          className="flex items-center gap-2 text-[10px] tracking-[0.15em] uppercase px-4 py-2.5 border border-[#252525] text-[#252525] font-[500] hover:bg-[#252525] hover:text-[#FFFFFF] transition-colors"
+        >
+          <Download size={13} strokeWidth={1.5} />
+          Exportar a Excel
+        </a>
+      </div>
 
       <InventoryList rows={rows} truncated={rows.length === LIMIT} />
     </div>
